@@ -36,6 +36,13 @@ yarn-error.log*
 # vercel
 .vercel
 
+# database
+*.db
+*.db-journal
+
+# prisma generated client
+/generated/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

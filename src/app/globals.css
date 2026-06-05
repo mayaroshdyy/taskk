@@ -3,11 +3,17 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --primary: #7c3aed;
+  --primary-hover: #6d28d9;
+  --primary-light: #f5f3ff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-light: var(--primary-light);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -22,5 +28,29 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+.prose h1 { @apply text-3xl font-bold mt-8 mb-4; }
+.prose h2 { @apply text-2xl font-bold mt-8 mb-3; }
+.prose h3 { @apply text-xl font-semibold mt-6 mb-2; }
+.prose p { @apply my-4 leading-relaxed; }
+.prose ul { @apply list-disc pl-6 my-4; }
+.prose ol { @apply list-decimal pl-6 my-4; }
+.prose li { @apply my-1; }
+.prose code { @apply bg-zinc-100 px-1.5 py-0.5 rounded text-sm font-mono; }
+.prose pre { @apply bg-zinc-900 text-zinc-100 p-4 rounded-xl overflow-x-auto my-4; }
+.prose pre code { @apply bg-transparent p-0 text-inherit; }
+.prose a { @apply text-violet-600 hover:underline; }
+.prose blockquote { @apply border-l-4 border-zinc-300 pl-4 italic my-4; }
+.prose img { @apply rounded-xl my-6; }
+.prose hr { @apply my-8 border-zinc-200; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-in {
+  animation: fadeIn 0.5s ease-out forwards;
 }
