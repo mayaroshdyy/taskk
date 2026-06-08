@@ -6,11 +6,12 @@ import { createPost } from "@/_lib/actions/posts"
 import { postSchema } from "@/_lib/validations"
 import { Input } from "@/_components/ui/Input"
 import { Button } from "@/_components/ui/Button"
+import { SubmitButton } from "@/_components/ui/SubmitButton"
 
 export function CreatePostForm() {
   const router = useRouter()
 
-  const [state, formAction, isPending] = useActionState(async (prev: { error?: string; errors?: Record<string, string[]> } | null, formData: FormData) => {
+  const [state, formAction] = useActionState(async (prev: { error?: string; errors?: Record<string, string[]> } | null, formData: FormData) => {
     const rawTags = formData.getAll("tags").filter(Boolean) as string[]
     const data = {
       title: formData.get("title") as string,
@@ -111,9 +112,9 @@ export function CreatePostForm() {
       </label>
 
       <div className="flex gap-3">
-        <Button type="submit" loading={isPending}>
-          {isPending ? "Creating..." : "Create Post"}
-        </Button>
+        <SubmitButton pendingText="Creating...">
+          Create Post
+        </SubmitButton>
         <Button type="button" variant="ghost" onClick={() => router.back()}>
           Cancel
         </Button>

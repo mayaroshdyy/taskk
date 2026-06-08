@@ -4,6 +4,8 @@ import { PostList } from "@/_components/posts/PostList"
 import type { Metadata } from "next"
 import type { PostWithRelations } from "@/_types"
 
+export const revalidate = 60
+
 export const metadata: Metadata = {
   title: "Feed",
 }

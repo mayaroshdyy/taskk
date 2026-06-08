@@ -6,6 +6,7 @@ import { updatePost } from "@/_lib/actions/posts"
 import { postSchema } from "@/_lib/validations"
 import { Input } from "@/_components/ui/Input"
 import { Button } from "@/_components/ui/Button"
+import { SubmitButton } from "@/_components/ui/SubmitButton"
 import type { Post } from "@/_types"
 
 interface EditPostFormProps {
@@ -17,7 +18,7 @@ const allTags = ["JavaScript", "TypeScript", "React", "Next.js", "CSS", "Node.js
 export function EditPostForm({ post }: EditPostFormProps) {
   const router = useRouter()
 
-  const [state, formAction, isPending] = useActionState(async (prev: { error?: string; errors?: Record<string, string[]> } | null, formData: FormData) => {
+  const [state, formAction] = useActionState(async (prev: { error?: string; errors?: Record<string, string[]> } | null, formData: FormData) => {
     const rawTags = formData.getAll("tags").filter(Boolean) as string[]
     const data = {
       title: formData.get("title") as string,
@@ -118,9 +119,9 @@ export function EditPostForm({ post }: EditPostFormProps) {
       </label>
 
       <div className="flex gap-3">
-        <Button type="submit" loading={isPending}>
-          {isPending ? "Saving..." : "Save Changes"}
-        </Button>
+        <SubmitButton pendingText="Saving...">
+          Save Changes
+        </SubmitButton>
         <Button type="button" variant="ghost" onClick={() => router.back()}>
           Cancel
         </Button>

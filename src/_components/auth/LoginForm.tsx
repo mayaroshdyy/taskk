@@ -3,11 +3,11 @@
 import { useActionState } from "react"
 import { loginAction } from "@/_lib/actions/auth"
 import { Input } from "@/_components/ui/Input"
-import { Button } from "@/_components/ui/Button"
+import { SubmitButton } from "@/_components/ui/SubmitButton"
 import Link from "next/link"
 
 export function LoginForm() {
-  const [state, formAction, isPending] = useActionState(loginAction, null)
+  const [state, formAction] = useActionState(loginAction, null)
 
   return (
     <div className="w-full max-w-sm mx-auto">
@@ -49,9 +49,9 @@ export function LoginForm() {
           />
         </div>
 
-        <Button type="submit" className="w-full" loading={isPending}>
-          {isPending ? "Signing in..." : "Sign in"}
-        </Button>
+        <SubmitButton className="w-full" pendingText="Signing in...">
+          Sign in
+        </SubmitButton>
       </form>
 
       <p className="mt-6 text-center text-sm text-zinc-500">

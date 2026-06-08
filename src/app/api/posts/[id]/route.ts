@@ -1,13 +1,19 @@
 import { auth } from "@/_lib/auth"
 import { prisma } from "@/_lib/db"
 import { postSchema } from "@/_lib/validations"
+import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
+
+  const accept = request.headers.get("accept") ?? ""
+  if (accept.includes("text/html")) {
+    return NextResponse.redirect(new URL(`/posts/${id}`, request.url))
+  }
 
   const post = await prisma.post.findUnique({
     where: { id },

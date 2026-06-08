@@ -3,7 +3,7 @@
 import { useActionState } from "react"
 import { registerAction } from "@/_lib/actions/auth"
 import { Input } from "@/_components/ui/Input"
-import { Button } from "@/_components/ui/Button"
+import { SubmitButton } from "@/_components/ui/SubmitButton"
 import Link from "next/link"
 
 function flattenErrors(error: unknown): string | null {
@@ -17,7 +17,7 @@ function flattenErrors(error: unknown): string | null {
 }
 
 export function RegisterForm() {
-  const [state, formAction, isPending] = useActionState(registerAction, null)
+  const [state, formAction] = useActionState(registerAction, null)
 
   const fieldErrors = state?.error && typeof state.error === "object" ? (state.error as Record<string, string[]>) : {}
   const generalError = flattenErrors(state?.error)
@@ -103,9 +103,9 @@ export function RegisterForm() {
           )}
         </div>
 
-        <Button type="submit" className="w-full" loading={isPending}>
-          {isPending ? "Creating account..." : "Create account"}
-        </Button>
+        <SubmitButton className="w-full" pendingText="Creating account...">
+          Create account
+        </SubmitButton>
       </form>
 
       <p className="mt-6 text-center text-sm text-zinc-500">

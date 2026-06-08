@@ -1,6 +1,7 @@
 import { auth } from "@/_lib/auth"
 import { prisma } from "@/_lib/db"
 import { postSchema } from "@/_lib/validations"
+import { cookies } from "next/headers"
 import type { NextRequest } from "next/server"
 
 export async function GET(request: NextRequest) {
@@ -11,6 +12,10 @@ export async function GET(request: NextRequest) {
   const page = Math.max(1, parseInt(searchParams.get("page") ?? "1", 10))
   const limit = Math.min(50, Math.max(1, parseInt(searchParams.get("limit") ?? "20", 10)))
   const skip = (page - 1) * limit
+
+  const customHeader = request.headers.get("x-devconnect-source") ?? "direct"
+  const cookieStore = await cookies()
+  const preferredTag = cookieStore.get("preferred_tag")?.value ?? null
 
   const where: Record<string, unknown> = { published: true }
 
@@ -44,12 +49,19 @@ export async function GET(request: NextRequest) {
     prisma.post.count({ where }),
   ])
 
-  return Response.json({
+  const response = Response.json({
     posts,
     total,
     page,
     totalPages: Math.ceil(total / limit),
+    source: customHeader,
+    preferredTag,
   })
+
+  response.headers.set("X-Total-Count", String(total))
+  response.headers.set("Cache-Control", "public, max-age=60, stale-while-revalidate=120")
+
+  return response
 }
 
 export async function POST(request: Request) {

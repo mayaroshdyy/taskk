@@ -18,17 +18,20 @@ export default function RootLayout({
   modal,
   stats,
   activity,
+  user,
 }: {
   children: React.ReactNode
   modal: React.ReactNode
   stats: React.ReactNode
   activity: React.ReactNode
+  user: React.ReactNode
 }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body className="min-h-screen flex flex-col bg-zinc-50 antialiased">
         <AuthProvider>
           <Header />
+          {user}
           {stats}
           {activity}
           <main className="flex-1">

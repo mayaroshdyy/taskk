@@ -1,21 +1,32 @@
 import { notFound } from "next/navigation"
 import { auth } from "@/_lib/auth"
-import { getPostById } from "@/_lib/actions/posts"
+import { getCachedPost } from "@/_lib/cached-queries"
+import { prisma } from "@/_lib/db"
 import { PostDetail } from "@/_components/posts/PostDetail"
-import { CommentList } from "@/_components/comments/CommentList"
-import { CommentForm } from "@/_components/comments/CommentForm"
+import { CommentSection } from "@/_components/comments/CommentSection"
 import { LikeButton } from "@/_components/posts/LikeButton"
 import { DeletePostButton } from "@/_components/posts/DeletePostButton"
 import Link from "next/link"
 import type { Metadata } from "next"
+import { Suspense } from "react"
 
 interface PostPageProps {
   params: Promise<{ id: string }>
 }
 
+export const dynamicParams = true
+
+export async function generateStaticParams() {
+  const posts = await prisma.post.findMany({
+    where: { published: true },
+    select: { id: true },
+  })
+  return posts.map((post) => ({ id: post.id }))
+}
+
 export async function generateMetadata({ params }: PostPageProps): Promise<Metadata> {
   const { id } = await params
-  const post = await getPostById(id)
+  const post = await getCachedPost(id)
 
   if (!post) return { title: "Post Not Found" }
 
@@ -28,7 +39,7 @@ export default async function PostPage({ params }: PostPageProps) {
   const { id } = await params
   const session = await auth()
 
-  const post = await getPostById(id)
+  const post = await getCachedPost(id)
   if (!post) notFound()
 
   const postWithRelations = {
@@ -38,11 +49,9 @@ export default async function PostPage({ params }: PostPageProps) {
 
   const userId = session?.user?.id
   const isLiked = userId
-    ? await import("@/_lib/db").then(({ prisma }) =>
-        prisma.like.findUnique({
-          where: { userId_postId: { userId, postId: post.id } },
-        }).then(Boolean)
-      )
+    ? await prisma.like.findUnique({
+        where: { userId_postId: { userId, postId: post.id } },
+      }).then(Boolean)
     : false
 
   const isAuthor = session?.user?.id === post.authorId
@@ -74,22 +83,23 @@ export default async function PostPage({ params }: PostPageProps) {
         <h2 className="text-lg font-semibold text-zinc-900 mb-6">
           Comments ({post._count?.comments ?? 0})
         </h2>
-        {session?.user ? (
-          <div className="mb-8">
-            <CommentForm postId={post.id} />
-          </div>
-        ) : (
-          <div className="mb-8 rounded-lg bg-zinc-50 border border-zinc-200 p-4 text-center text-sm text-zinc-500">
-            <a href="/login" className="font-medium text-zinc-900 hover:text-zinc-600">
-              Sign in
-            </a>{" "}
-            to leave a comment.
-          </div>
-        )}
-        <CommentList
-          comments={post.comments as any}
-          currentUserId={session?.user?.id ?? undefined}
-        />
+        <Suspense
+          fallback={
+            <div className="space-y-4">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="animate-pulse flex gap-3">
+                  <div className="h-8 w-8 rounded-full bg-zinc-200" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 w-24 bg-zinc-200 rounded" />
+                    <div className="h-3 w-full bg-zinc-100 rounded" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          }
+        >
+          <CommentSection postId={post.id} />
+        </Suspense>
       </div>
     </div>
   )

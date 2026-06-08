@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react"
 import { deletePost } from "@/_lib/actions/posts"
 import { Button } from "@/_components/ui/Button"
+import { SubmitButton } from "@/_components/ui/SubmitButton"
 import { Modal } from "@/_components/ui/Modal"
 
 interface DeletePostButtonProps {
@@ -12,7 +13,7 @@ interface DeletePostButtonProps {
 export function DeletePostButton({ postId }: DeletePostButtonProps) {
   const [showConfirm, setShowConfirm] = useState(false)
 
-  const [state, formAction, isPending] = useActionState(async () => {
+  const [state, formAction] = useActionState(async () => {
     try {
       await deletePost(postId)
       return { success: true }
@@ -41,9 +42,9 @@ export function DeletePostButton({ postId }: DeletePostButtonProps) {
             Cancel
           </Button>
           <form action={formAction}>
-            <Button variant="danger" loading={isPending}>
-              {isPending ? "Deleting..." : "Delete"}
-            </Button>
+            <SubmitButton pendingText="Deleting...">
+              Delete
+            </SubmitButton>
           </form>
         </div>
       </Modal>

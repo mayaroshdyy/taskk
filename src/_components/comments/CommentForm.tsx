@@ -2,14 +2,14 @@
 
 import { useActionState } from "react"
 import { createComment } from "@/_lib/actions/comments"
-import { Button } from "@/_components/ui/Button"
+import { SubmitButton } from "@/_components/ui/SubmitButton"
 
 interface CommentFormProps {
   postId: string
 }
 
 export function CommentForm({ postId }: CommentFormProps) {
-  const [state, formAction, isPending] = useActionState(async (prev: { error?: string; success?: boolean } | null, formData: FormData) => {
+  const [state, formAction] = useActionState(async (prev: { error?: string; success?: boolean } | null, formData: FormData) => {
     const content = formData.get("content") as string
     try {
       await createComment(postId, { content })
@@ -34,9 +34,9 @@ export function CommentForm({ postId }: CommentFormProps) {
         required
       />
       <div className="flex justify-end">
-        <Button type="submit" size="sm" loading={isPending}>
-          {isPending ? "Posting..." : "Post Comment"}
-        </Button>
+        <SubmitButton pendingText="Posting...">
+          Post Comment
+        </SubmitButton>
       </div>
     </form>
   )
